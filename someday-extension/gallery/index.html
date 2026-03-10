@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Someday Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500;0,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a1410;
+      --cream: #faf7f2;
+      --warm: #f0e8db;
+      --paper: #f5f0e8;
+      --accent: #c0392b;
+      --gold: #b8860b;
+      --gold-light: #d4a04a;
+      --muted: #8a7d6e;
+      --border: #e0d5c5;
+      --drop: #2e7d32;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+    }
+
+    /* HEADER */
+    .site-header {
+      background: var(--ink);
+      padding: 0 48px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #2e2520;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      color: var(--cream);
+      letter-spacing: 0.02em;
+    }
+
+    .logo em {
+      font-style: italic;
+      color: var(--gold-light);
+    }
+
+    .logo small {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 300;
+      color: #7a6e62;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-left: 12px;
+      vertical-align: middle;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-count {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #7a6e62;
+    }
+
+    .check-btn {
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c4b49a;
+      background: none;
+      border: 1px solid #3a3028;
+      padding: 7px 16px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .check-btn:hover {
+      border-color: var(--gold-light);
+      color: var(--gold-light);
+    }
+
+    /* CONTROLS */
+    .controls {
+      padding: 24px 48px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      padding: 9px 14px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: white;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-wrap input:focus { border-color: var(--gold); }
+    .search-wrap input::placeholder { color: #b8a99a; }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .sort-select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .filter-drop {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--drop);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-drop input[type=checkbox] { accent-color: white; }
+
+    /* GALLERY GRID */
+    .gallery {
+      padding: 32px 48px 64px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    /* CARD */
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(26,20,16,0.1);
+    }
+
+    .card-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: var(--warm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-image .no-img {
+      font-size: 48px;
+      opacity: 0.25;
+    }
+
+    .price-drop-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--drop);
+      color: white;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-site {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--ink);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+    }
+
+    .card-note {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .card-price {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .card-price.drop { color: var(--drop); }
+
+    .card-price-old {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .card-price-none {
+      font-size: 12px;
+      color: #c4b49a;
+      font-style: italic;
+    }
+
+    .card-date {
+      font-size: 10px;
+      color: #c4b49a;
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .card-actions a {
+      flex: 1;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px;
+      border-radius: 3px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .btn-visit {
+      background: var(--ink);
+      color: var(--cream);
+    }
+    .btn-visit:hover { background: #2d2520; }
+
+    .btn-delete {
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+    }
+    .btn-delete:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* EMPTY STATE */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 40px;
+    }
+
+    .empty-icon { font-size: 56px; margin-bottom: 20px; opacity: 0.3; }
+
+    .empty h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-style: italic;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .empty p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    /* PRICE HISTORY SPARKLINE */
+    .sparkline {
+      width: 60px;
+      height: 20px;
+      margin-left: auto;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--ink);
+      color: var(--cream);
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 13px;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .site-header, .controls, .gallery { padding-left: 20px; padding-right: 20px; }
+      .gallery { grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">Some<em>day</em> <small>Gallery</small></div>
+  <div class="header-actions">
+    <span class="header-count" id="countLabel"></span>
+    <button class="check-btn" id="checkPricesBtn">↻ Check prices</button>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="search-wrap">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search your wishlist…" />
+  </div>
+  <select class="sort-select" id="sortSelect">
+    <option value="newest">Newest first</option>
+    <option value="oldest">Oldest first</option>
+    <option value="price-low">Price: low → high</option>
+    <option value="price-high">Price: high → low</option>
+    <option value="alpha">A → Z</option>
+  </select>
+  <label class="filter-drop">
+    <input type="checkbox" id="dropsOnly" /> 💚 Price drops only
+  </label>
+</div>
+
+<main class="gallery" id="gallery"></main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let allItems = [];
+
+  async function loadItems() {
+    return new Promise(res =>
+      chrome.runtime.sendMessage({ type: 'GET_ITEMS' }, res)
+    );
+  }
+
+  async function deleteItem(id) {
+    return new Promise(res =>
+      chrome.runtime.sendMessage({ type: 'DELETE_ITEM', id }, res)
+    );
+  }
+
+  function hasPriceDrop(item) {
+    if (!item.priceHistory || item.priceHistory.length < 2) return false;
+    const first = item.priceHistory[0].price;
+    const last = item.priceHistory[item.priceHistory.length - 1].price;
+    return last < first;
+  }
+
+  function getOldPrice(item) {
+    if (!hasPriceDrop(item)) return null;
+    return item.priceHistory[0].price;
+  }
+
+  function formatDate(iso) {
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatPrice(p) {
+    if (!p) return null;
+    return '$' + parseFloat(p).toFixed(2);
+  }
+
+  function renderSparkline(history) {
+    if (!history || history.length < 2) return '';
+    const prices = history.map(h => h.price);
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const range = max - min || 1;
+    const W = 60, H = 20;
+    const pts = prices.map((p, i) => {
+      const x = (i / (prices.length - 1)) * W;
+      const y = H - ((p - min) / range) * (H - 4) - 2;
+      return `${x},${y}`;
+    }).join(' ');
+    const isDown = prices[prices.length - 1] < prices[0];
+    return `<svg class="sparkline" viewBox="0 0 ${W} ${H}" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="${pts}" stroke="${isDown ? '#2e7d32' : '#b8860b'}" stroke-width="1.5" fill="none" stroke-linejoin="round" />
+    </svg>`;
+  }
+
+  function renderCards(items) {
+    const gallery = document.getElementById('gallery');
+    const countLabel = document.getElementById('countLabel');
+
+    if (items.length === 0) {
+      countLabel.textContent = '';
+      gallery.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">🛍️</div>
+          <h2>Nothing saved yet</h2>
+          <p>Browse any product page and click the Someday extension icon to add it here.</p>
+        </div>`;
+      return;
+    }
+
+    countLabel.textContent = `${items.length} item${items.length > 1 ? 's' : ''}`;
+
+    gallery.innerHTML = items.map((item, i) => {
+      const drop = hasPriceDrop(item);
+      const oldPrice = getOldPrice(item);
+      const savings = drop ? (oldPrice - item.price).toFixed(2) : null;
+
+      return `
+      <article class="card" style="animation-delay:${i * 40}ms">
+        <div class="card-image">
+          ${item.image
+            ? `<img src="${esc(item.image)}" alt="" onerror="this.parentElement.innerHTML='<span class=no-img>🛍️</span>'" />`
+            : `<span class="no-img">🛍️</span>`}
+          ${drop ? `<div class="price-drop-badge">↓ $${savings} off</div>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-site">${esc(item.siteName || '')}</div>
+          <div class="card-title">${esc(item.title)}</div>
+          ${item.note ? `<div class="card-note">"${esc(item.note)}"</div>` : ''}
+          <div class="card-price-row">
+            ${item.price
+              ? `<span class="card-price ${drop ? 'drop' : ''}">${formatPrice(item.price)}</span>
+                 ${drop ? `<span class="card-price-old">${formatPrice(oldPrice)}</span>` : ''}
+                 ${renderSparkline(item.priceHistory)}`
+              : `<span class="card-price-none">Price unknown</span>`}
+          </div>
+          <div class="card-date">Saved ${formatDate(item.savedAt)}</div>
+          <div class="card-actions">
+            <a class="btn-visit" href="${esc(item.url)}" target="_blank" rel="noopener">Visit →</a>
+            <button class="btn-delete card-actions" onclick="handleDelete('${esc(item.id)}')">Remove</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  function getFilteredSorted() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const sort = document.getElementById('sortSelect').value;
+    const dropsOnly = document.getElementById('dropsOnly').checked;
+
+    let items = allItems.filter(item => {
+      if (q && !item.title.toLowerCase().includes(q) && !(item.siteName || '').toLowerCase().includes(q)) return false;
+      if (dropsOnly && !hasPriceDrop(item)) return false;
+      return true;
+    });
+
+    items = [...items].sort((a, b) => {
+      if (sort === 'newest') return new Date(b.savedAt) - new Date(a.savedAt);
+      if (sort === 'oldest') return new Date(a.savedAt) - new Date(b.savedAt);
+      if (sort === 'price-low') return (a.price || Infinity) - (b.price || Infinity);
+      if (sort === 'price-high') return (b.price || 0) - (a.price || 0);
+      if (sort === 'alpha') return a.title.localeCompare(b.title);
+      return 0;
+    });
+
+    return items;
+  }
+
+  function refresh() {
+    renderCards(getFilteredSorted());
+  }
+
+  async function handleDelete(id) {
+    await deleteItem(id);
+    allItems = allItems.filter(i => i.id !== id);
+    refresh();
+    showToast('Item removed.');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Init
+  (async () => {
+    allItems = (await loadItems()) || [];
+    refresh();
+
+    document.getElementById('searchInput').addEventListener('input', refresh);
+    document.getElementById('sortSelect').addEventListener('change', refresh);
+    document.getElementById('dropsOnly').addEventListener('change', refresh);
+
+    document.getElementById('checkPricesBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('checkPricesBtn');
+      btn.textContent = 'Checking…';
+      btn.disabled = true;
+      await new Promise(res =>
+        chrome.runtime.sendMessage({ type: 'CHECK_PRICES_NOW' }, res)
+      );
+      allItems = (await loadItems()) || [];
+      refresh();
+      btn.textContent = '↻ Check prices';
+      btn.disabled = false;
+      showToast('Prices refreshed.');
+    });
+  })();
+
+  // Expose delete to inline onclick
+  window.handleDelete = handleDelete;
+</script>
+</body>
+</html>

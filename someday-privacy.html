@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Someday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #14100c; --cream: #faf6ef; --warm: #f2e9da;
+      --gold: #b07d2a; --muted: #8a7a68; --border: #ddd0ba;
+    }
+    body { background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+    nav {
+      padding: 0 60px; height: 64px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border);
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 22px; }
+    .logo em { font-style: italic; color: var(--gold); }
+    .back { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); text-decoration: none; }
+    .back:hover { color: var(--ink); }
+    main { max-width: 720px; margin: 0 auto; padding: 80px 40px 120px; }
+    .eyebrow { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 16px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.1;
+      margin-bottom: 12px; }
+    .updated { font-size: 12px; color: var(--muted); margin-bottom: 56px; letter-spacing: 0.04em; }
+    .lead { font-size: 18px; font-weight: 300; line-height: 1.65; color: var(--muted);
+      margin-bottom: 48px; border-left: 2px solid var(--gold); padding-left: 20px; }
+    h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin: 48px 0 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    p { font-size: 15px; line-height: 1.75; font-weight: 300; color: #3d3028;
+      margin-bottom: 16px; }
+    ul { margin: 12px 0 16px 0; padding-left: 0; list-style: none; }
+    ul li { font-size: 15px; line-height: 1.75; font-weight: 300; color: #3d3028;
+      margin-bottom: 8px; padding-left: 20px; position: relative; }
+    ul li::before { content: '—'; position: absolute; left: 0; color: var(--gold); }
+    .callout { background: var(--warm); border: 1px solid var(--border); border-radius: 4px;
+      padding: 20px 24px; margin: 32px 0; }
+    .callout p { margin: 0; font-size: 14px; }
+    footer { border-top: 1px solid var(--border); padding: 32px 60px;
+      display: flex; justify-content: space-between; align-items: center; }
+    footer .logo { font-size: 18px; }
+    footer p { font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Some<em>day</em></div>
+  <a href="someday-landing.html" class="back">← Back</a>
+</nav>
+
+<main>
+  <div class="eyebrow">Legal</div>
+  <h1>Privacy Policy</h1>
+  <p class="updated">Effective date: March 2026 · Last updated: March 2026</p>
+
+  <p class="lead">
+    Someday does not collect, transmit, or sell any personal data.
+    Everything stays on your device. That's the whole policy, really — but read on for specifics.
+  </p>
+
+  <h2>What data Someday stores</h2>
+  <p>When you save a product, Someday stores the following <strong>locally in your browser</strong> using Chrome's <code>chrome.storage.local</code> API:</p>
+  <ul>
+    <li>The product URL, title, image URL, and price you saved</li>
+    <li>Any personal note you added</li>
+    <li>A price history log (timestamps and prices recorded over time)</li>
+    <li>The date you saved the item</li>
+  </ul>
+  <p>This data never leaves your device. It is not synced to any server. It is not accessible to Someday's developer or any third party.</p>
+
+  <div class="callout">
+    <p><strong>No account required.</strong> Someday has no login, no user profile, no backend server, and no analytics. There is no way for us to know who you are or what you've saved.</p>
+  </div>
+
+  <h2>Network requests</h2>
+  <p>Someday makes outbound network requests in two situations:</p>
+  <ul>
+    <li><strong>When you save an item:</strong> The extension reads information from the product page you are currently viewing. No data is sent anywhere — the page is read locally by your browser.</li>
+    <li><strong>Daily price checks:</strong> Once per day, the background service worker fetches the HTML of each saved product URL directly from the retailer's server — exactly as your browser would if you visited the page. This is a standard HTTP GET request with no identifying information attached. The response is processed locally; nothing is forwarded to any third party.</li>
+  </ul>
+  <p>These requests go directly to the retailer websites you saved (e.g., amazon.com, etsy.com). They do not pass through any proxy or server operated by Someday.</p>
+
+  <h2>Permissions and why we need them</h2>
+  <ul>
+    <li><strong>storage</strong> — to save your wishlist items locally in your browser</li>
+    <li><strong>alarms</strong> — to trigger the daily price check at 9am without requiring the browser to be in active use</li>
+    <li><strong>notifications</strong> — to send you the daily digest and price drop alerts</li>
+    <li><strong>activeTab</strong> — to read the product page you are currently viewing when you click the extension icon</li>
+    <li><strong>scripting</strong> — to inject the content script that extracts product metadata from the current tab</li>
+    <li><strong>host_permissions (&lt;all_urls&gt;)</strong> — required so the background worker can fetch product pages from any retailer domain for daily price checking, and so the content script can run on any shopping site you visit</li>
+  </ul>
+
+  <h2>Third-party services</h2>
+  <p>Someday does not use any third-party analytics, advertising, tracking, or crash-reporting services. No data is shared with any third party under any circumstance.</p>
+
+  <h2>Data retention and deletion</h2>
+  <p>Your wishlist data is stored locally until you delete individual items through the gallery interface, or until you uninstall the extension. Uninstalling Someday removes all locally stored data.</p>
+
+  <h2>Children's privacy</h2>
+  <p>Someday does not knowingly collect any information from children under the age of 13. Because no data is collected at all, this is inherently satisfied.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If we ever change our data practices (which would require a meaningful architectural change to the extension), we will update this page and bump the effective date above.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy? Reach out via the Chrome Web Store support tab on the Someday listing page.</p>
+</main>
+
+<footer>
+  <div class="logo">Some<em>day</em></div>
+  <p>No data collected. No servers. No nonsense.</p>
+</footer>
+
+</body>
+</html>

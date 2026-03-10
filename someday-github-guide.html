@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deploy to GitHub Pages — Someday</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #14100c; --cream: #faf6ef; --warm: #f2e9da;
+      --gold: #b07d2a; --gold-light: #d4a04a; --muted: #8a7a68;
+      --border: #ddd0ba; --parchment: #ede3d0;
+      --green: #2e5e31; --green-bg: #f0f7f0;
+    }
+    body { background: var(--cream); color: var(--ink); font-family: 'DM Sans', sans-serif; line-height: 1.6; }
+
+    nav {
+      padding: 0 60px; height: 64px; display: flex; align-items: center;
+      justify-content: space-between; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; background: rgba(250,246,239,0.95);
+      backdrop-filter: blur(10px); z-index: 100;
+    }
+    .logo { font-family: 'Playfair Display', serif; font-size: 22px; }
+    .logo em { font-style: italic; color: var(--gold); }
+    .back { font-size: 12px; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted); text-decoration: none; }
+    .back:hover { color: var(--ink); }
+
+    main { max-width: 780px; margin: 0 auto; padding: 72px 40px 120px; }
+
+    .eyebrow { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px; }
+    h1 { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.1; margin-bottom: 10px; }
+    .subtitle { font-size: 17px; font-weight: 300; color: var(--muted); margin-bottom: 56px; }
+
+    /* PROGRESS TRACKER */
+    .progress {
+      display: flex; gap: 0; margin-bottom: 64px;
+      border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    }
+    .progress-step {
+      flex: 1; padding: 14px 16px; text-align: center; font-size: 11px;
+      font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--muted); border-right: 1px solid var(--border);
+      background: white;
+    }
+    .progress-step:last-child { border-right: none; }
+    .progress-step .num { display: block; font-family: 'Playfair Display', serif;
+      font-size: 20px; color: var(--parchment); margin-bottom: 2px; }
+
+    /* STEPS */
+    .step-block {
+      margin-bottom: 56px; padding-bottom: 56px;
+      border-bottom: 1px solid var(--border);
+    }
+    .step-block:last-of-type { border-bottom: none; margin-bottom: 0; }
+
+    .step-header {
+      display: flex; align-items: flex-start; gap: 20px; margin-bottom: 20px;
+    }
+    .step-num {
+      font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 400;
+      color: var(--parchment); line-height: 1; flex-shrink: 0; margin-top: -6px;
+    }
+    .step-title { font-family: 'Playfair Display', serif; font-size: 24px; line-height: 1.2; margin-bottom: 6px; }
+    .step-sub { font-size: 13px; color: var(--muted); font-weight: 300; }
+
+    p { font-size: 15px; font-weight: 300; color: #3d3028; margin-bottom: 14px; line-height: 1.75; }
+    p:last-child { margin-bottom: 0; }
+
+    /* CODE BLOCKS */
+    .cmd {
+      background: var(--ink); color: #c4e8a0; font-family: 'Courier New', monospace;
+      font-size: 13px; padding: 16px 20px; border-radius: 4px; margin: 16px 0;
+      overflow-x: auto; position: relative;
+    }
+    .cmd-label {
+      position: absolute; top: 8px; right: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: #5a7a4a;
+    }
+    .cmd span.comment { color: #6a8a5a; }
+    .cmd span.flag { color: #f0d080; }
+    .cmd span.url { color: #80c8f0; }
+
+    /* INLINE CODE */
+    code {
+      font-family: 'Courier New', monospace; font-size: 12px;
+      background: var(--parchment); padding: 2px 6px; border-radius: 3px; color: var(--ink);
+    }
+
+    /* CALLOUT BOXES */
+    .callout {
+      padding: 18px 22px; border-radius: 4px; margin: 20px 0; font-size: 14px;
+      font-weight: 300; line-height: 1.65;
+    }
+    .callout.tip { background: var(--warm); border-left: 3px solid var(--gold); }
+    .callout.success { background: var(--green-bg); border-left: 3px solid var(--green); }
+    .callout.warn { background: #fff8ee; border-left: 3px solid #d4840a; }
+    .callout strong { font-weight: 500; }
+    .callout p { font-size: 14px; margin-bottom: 6px; }
+    .callout p:last-child { margin-bottom: 0; }
+
+    /* FILE TREE */
+    .file-tree {
+      background: white; border: 1px solid var(--border); border-radius: 4px;
+      padding: 16px 20px; font-family: 'Courier New', monospace; font-size: 13px;
+      color: var(--ink); margin: 16px 0; line-height: 2;
+    }
+    .file-tree .folder { color: var(--gold); font-weight: bold; }
+    .file-tree .highlight { background: #fffbe6; padding: 0 4px; border-radius: 2px; }
+
+    /* SWAP GUIDE */
+    .swap-box {
+      background: var(--ink); color: var(--cream); border-radius: 6px;
+      padding: 32px 36px; margin-top: 64px;
+    }
+    .swap-box h2 { font-family: 'Playfair Display', serif; font-size: 26px;
+      margin-bottom: 8px; font-style: italic; color: var(--gold-light); }
+    .swap-box p { color: #a89888; font-size: 14px; margin-bottom: 20px; }
+    .swap-item { padding: 14px 0; border-bottom: 1px solid #2e2520; font-size: 13px; }
+    .swap-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .swap-item strong { color: var(--cream); display: block; margin-bottom: 4px; font-size: 12px;
+      letter-spacing: 0.08em; text-transform: uppercase; }
+    .swap-item code { background: #2e2520; color: #c4e8a0; font-size: 12px; }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 32px 60px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    footer .logo { font-size: 18px; }
+    footer p { font-size: 11px; color: var(--muted); }
+
+    @media (max-width: 640px) {
+      nav, footer { padding: 0 20px; }
+      main { padding: 48px 20px 80px; }
+      .progress { display: none; }
+      h1 { font-size: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Some<em>day</em></div>
+  <a href="someday-landing.html" class="back">← Back to site</a>
+</nav>
+
+<main>
+  <div class="eyebrow">Deployment Guide</div>
+  <h1>Go live with GitHub Pages</h1>
+  <p class="subtitle">Free hosting, instant deploys, a real shareable URL — in about 5 minutes.</p>
+
+  <div class="progress">
+    <div class="progress-step"><span class="num">1</span>Create repo</div>
+    <div class="progress-step"><span class="num">2</span>Upload files</div>
+    <div class="progress-step"><span class="num">3</span>Enable Pages</div>
+    <div class="progress-step"><span class="num">4</span>Share the link</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Create a GitHub repository</div>
+        <div class="step-sub">You'll need a free GitHub account. Takes 2 minutes if you don't have one.</div>
+      </div>
+    </div>
+    <p>Go to <strong>github.com</strong> and click the <strong>+</strong> icon in the top right → <strong>New repository</strong>.</p>
+    <p>Fill it in like this:</p>
+    <div class="file-tree">
+      Repository name: <span class="highlight">someday-extension</span><br>
+      Visibility: ● Public<br>
+      Initialize with README: ☑ Yes (makes next step easier)
+    </div>
+    <p>Click <strong>Create repository</strong>. You'll land on the repo page.</p>
+    <div class="callout tip">
+      <p><strong>Tip:</strong> The repo name becomes part of your URL — <code>yourusername.github.io/someday-extension</code>. You can change it later, but it'll break existing links if you do.</p>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Upload your files</div>
+        <div class="step-sub">No command line needed — GitHub's web UI handles this fine.</div>
+      </div>
+    </div>
+    <p>On your repo page, click <strong>Add file → Upload files</strong>. Drag in these four files:</p>
+    <div class="file-tree">
+      <span class="folder">someday-extension/</span> (repo root)<br>
+      ├── <span class="highlight">someday-landing.html</span> &nbsp;<span style="color:var(--muted)">← rename this to index.html</span><br>
+      ├── <span class="highlight">someday-extension.zip</span><br>
+      ├── <span class="highlight">someday-privacy.html</span><br>
+      └── README.md &nbsp;<span style="color:var(--muted)">(already there)</span>
+    </div>
+
+    <div class="callout warn">
+      <p><strong>Important:</strong> Rename <code>someday-landing.html</code> to <code>index.html</code> before uploading, or rename it after via the GitHub file editor. GitHub Pages serves <code>index.html</code> as the root page — without this, visitors hitting your URL will see a 404.</p>
+    </div>
+
+    <p>Add a commit message like <em>"Initial deploy"</em> and click <strong>Commit changes</strong>.</p>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Enable GitHub Pages</div>
+        <div class="step-sub">One settings change and you're live.</div>
+      </div>
+    </div>
+    <p>In your repo, go to <strong>Settings → Pages</strong> (left sidebar, under "Code and automation").</p>
+    <p>Under <strong>Build and deployment → Source</strong>, select <strong>Deploy from a branch</strong>. Then set:</p>
+    <div class="file-tree">
+      Branch: <span class="highlight">main</span> &nbsp;/&nbsp; <span class="highlight">/ (root)</span><br>
+      → Click <strong>Save</strong>
+    </div>
+    <p>GitHub will kick off a deployment. It usually takes 30–90 seconds. You'll see a green checkmark appear at the top of the Pages settings with your live URL:</p>
+    <div class="callout success">
+      <p><strong>Your site is live at:</strong><br>
+      <code>https://yourusername.github.io/someday-extension</code></p>
+    </div>
+    <p>The privacy policy will be at <code>/someday-privacy.html</code> and the zip at <code>/someday-extension.zip</code> — both linked correctly from the landing page already.</p>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Share the link</div>
+        <div class="step-sub">That's it. You have a real URL.</div>
+      </div>
+    </div>
+    <p>Your site is live and the download button works. Share <code>https://yourusername.github.io/someday-extension</code> with anyone.</p>
+    <p>Also paste that URL into the Chrome Web Store privacy policy field — it already matches what you'll submit.</p>
+    <div class="callout tip">
+      <p><strong>Want a custom domain?</strong> You can point any domain you own to GitHub Pages for free — add a <code>CNAME</code> file to the repo root containing your domain name, then configure your DNS with an A record pointing to GitHub's IPs. Takes about 10 minutes and zero extra cost if you already own the domain.</p>
+    </div>
+  </div>
+
+  <!-- UPDATING FILES -->
+  <div class="step-block">
+    <div class="step-header">
+      <div class="step-num">↺</div>
+      <div>
+        <div class="step-title">Updating files later</div>
+        <div class="step-sub">Extension update, new zip, tweaked copy — all simple.</div>
+      </div>
+    </div>
+    <p>Navigate to the file in your repo, click the pencil ✏️ icon to edit (for HTML files) or the upload button to replace (for the zip). Commit the change. GitHub Pages redeploys automatically in under a minute.</p>
+    <p>If you're comfortable with Git, you can also clone the repo and push changes from your machine — but the web UI is perfectly adequate for this.</p>
+  </div>
+
+  <!-- WHEN APPROVED -->
+  <div class="swap-box">
+    <h2>When Google approves the extension</h2>
+    <p>Three things to update on the landing page — all clearly commented in the HTML:</p>
+
+    <div class="swap-item">
+      <strong>1 · Remove the pending banner</strong>
+      Delete the <code>&lt;div class="pending-banner"&gt;</code> block near the top of <code>index.html</code>.
+    </div>
+
+    <div class="swap-item">
+      <strong>2 · Update the nav download button</strong>
+      Find the comment <code>&lt;!-- SWAP THIS to Chrome Web Store URL --&gt;</code> and change the <code>href="#download"</code> to your Web Store URL:<br><br>
+      <code>https://chromewebstore.google.com/detail/someday/YOUR_EXTENSION_ID</code>
+    </div>
+
+    <div class="swap-item">
+      <strong>3 · Update all download buttons</strong>
+      Search the file for <code>href="someday-extension.zip"</code> — there are three instances (hero, install section, final CTA). Replace all three with the Web Store URL and remove the <code>download</code> attribute.
+    </div>
+
+    <div class="swap-item">
+      <strong>4 · Keep the zip around</strong>
+      Leave <code>someday-extension.zip</code> in the repo. Some users prefer sideloading and the install instructions still reference it.
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div class="logo">Some<em>day</em></div>
+  <p>GitHub Pages · Free hosting · No servers required</p>
+</footer>
+
+</body>
+</html>
